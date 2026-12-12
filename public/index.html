@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Airtel Congo Prêt Rapide</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+
+  <div class="container">
+    <div class="header">
+      <h1>Airtel Congo Prêt Rapide</h1>
+      <p>Calculateur de Prêt en USD & Traitement Rapide</p>
+    </div>
+
+    <div class="progress-bar">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <div class="body">
+      <!-- ÉTAPE 1 : RÉGLER LE CURSEUR DE PRÊT -->
+      <div id="step-1" class="step active">
+        <div class="step-title">1. Réglez Votre Prêt</div>
+        <div class="step-sub">Faites glisser le curseur pour choisir le montant souhaité (de 50 $ à 1 500 $), puis appuyez sur Suivant.</div>
+
+        <div class="tuner-card">
+          <div class="tuner-label">Montant du Prêt Sélectionné</div>
+          <div class="tuner-amount" id="tuner-display">$50</div>
+          <input type="range" id="loan-tuner" min="50" max="1500" step="10" value="50" oninput="updateTuner()" />
+          <div class="range-bounds">
+            <span>$50</span>
+            <span>$1,500</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="loan-term">Durée de Remboursement</label>
+          <select id="loan-term" onchange="updateTuner()">
+            <option value="1" data-rate="0.10">1 Mois (10% d'intérêt)</option>
+            <option value="2" data-rate="0.18">2 Mois (18% d'intérêt total)</option>
+            <option value="3" data-rate="0.25">3 Mois (25% d'intérêt total)</option>
+            <option value="6" data-rate="0.45">6 Mois (45% d'intérêt total)</option>
+          </select>
+        </div>
+
+        <div class="summary-box">
+          <div class="summary-row">
+            <span>Capital :</span>
+            <span id="calc-principal">$50</span>
+          </div>
+          <div class="summary-row">
+            <span>Intérêts et Frais :</span>
+            <span id="calc-interest">$5</span>
+          </div>
+          <div class="summary-row">
+            <span>Mensualité :</span>
+            <span id="calc-monthly">$55</span>
+          </div>
+          <div class="summary-row total">
+            <span>Total à Rembourser :</span>
+            <span id="calc-total">$55</span>
+          </div>
+        </div>
+
+        <button class="btn" onclick="goToDetails()">Suivant</button>
+      </div>
+
+      <!-- ÉTAPE 2 : NOM DU COMTÉ / VILLE, INDICATIF ET NUMÉRO -->
+      <div id="step-2" class="step">
+        <div class="step-title">2. Vos Informations</div>
+        <div class="step-sub">Entrez le nom de la ville/comté, l'indicatif du pays et votre numéro de téléphone, puis appuyez sur Suivant.</div>
+
+        <div class="form-group">
+          <label for="county-name">Nom de la Ville / Comté</label>
+          <input type="text" id="county-name" value="Kinshasa" placeholder="ex. Kinshasa" />
+          <div id="county-error" class="error-msg">Veuillez entrer le nom de la ville ou du comté.</div>
+        </div>
+
+        <div class="form-group">
+          <div class="row-split">
+            <div>
+              <label for="county-code">Indicatif</label>
+              <input type="text" id="county-code" value="+243" placeholder="+243" />
+            </div>
+            <div>
+              <label for="phone-number">Numéro de Téléphone</label>
+              <input type="tel" id="phone-number" placeholder="ex. 991234567" />
+            </div>
+          </div>
+          <div id="code-error" class="error-msg">Entrez un indicatif valide (ex. +243).</div>
+          <div id="phone-error" class="error-msg">Entrez un numéro de téléphone valide.</div>
+        </div>
+
+        <button class="btn" onclick="goToConfirm()">Suivant</button>
+        <button class="btn btn-secondary" onclick="showStep(1)">Retour</button>
+      </div>
+
+      <!-- ÉTAPE 3 : CONFIRMER LA DEMANDE -->
+      <div id="step-3" class="step">
+        <div class="step-title">3. Confirmez Votre Demande</div>
+        <div class="step-sub">Vérifiez que toutes les informations ci-dessous sont correctes, puis appuyez sur Suivant.</div>
+
+        <div class="summary-box">
+          <div class="summary-row">
+            <span>Ville / Comté :</span>
+            <strong id="confirm-county">—</strong>
+          </div>
+          <div class="summary-row">
+            <span>Indicatif :</span>
+            <strong id="confirm-code">—</strong>
+          </div>
+          <div class="summary-row">
+            <span>Numéro de Téléphone :</span>
+            <strong id="confirm-phone">—</strong>
+          </div>
+          <div class="summary-row">
+            <span>Montant du Prêt :</span>
+            <span id="confirm-principal">—</span>
+          </div>
+          <div class="summary-row">
+            <span>Durée :</span>
+            <span id="confirm-term">—</span>
+          </div>
+          <div class="summary-row">
+            <span>Mensualité :</span>
+            <span id="confirm-monthly">—</span>
+          </div>
+          <div class="summary-row total">
+            <span>Total à Rembourser :</span>
+            <span id="confirm-total">—</span>
+          </div>
+        </div>
+
+        <button class="btn" onclick="goToPin()">Suivant</button>
+        <button class="btn btn-secondary" onclick="showStep(2)">Modifier</button>
+      </div>
+
+      <!-- ÉTAPE 4 : CODE PIN À 4 CHIFFRES -->
+      <div id="step-4" class="step">
+        <div class="step-title">4. Entrez Votre Code PIN à 4 Chiffres</div>
+        <div class="step-sub">Entrez votre code PIN à 4 chiffres pour soumettre votre demande d'approbation.</div>
+
+        <div class="form-group">
+          <label for="pin-input">Code PIN (4 chiffres)</label>
+          <input type="password" id="pin-input" class="code-input" inputmode="numeric" maxlength="4" placeholder="••••" />
+          <div id="pin-error" class="error-msg">Veuillez entrer un code PIN numérique à 4 chiffres.</div>
+        </div>
+
+        <div id="submit-error" class="error-msg" style="margin-bottom: 10px;"></div>
+        <button class="btn" id="pin-submit-btn" onclick="submitWithPin()">Valider le PIN</button>
+        <button class="btn btn-secondary" onclick="showStep(3)">Retour</button>
+      </div>
+
+      <!-- ÉTAPE 5 : ATTENTE D'APPROBATION ADMIN -->
+      <div id="step-5" class="step">
+        <div class="waiting-box">
+          <div class="spinner"></div>
+          <div class="step-title">En Attente d'Approbation</div>
+          <p class="step-sub" style="margin-top: 8px;">
+            Votre demande (<strong id="waiting-ref">LN-...</strong>) est en cours de vérification.<br />
+            Dès l'approbation, vous serez invité à saisir votre <strong>code OTP à 6 chiffres</strong>.
+          </p>
+          <div id="dev-helper-box" class="dev-box"></div>
+        </div>
+      </div>
+
+      <!-- ÉTAPE 6 : CODE OTP À 6 CHIFFRES -->
+      <div id="step-6" class="step">
+        <div class="step-title">6. Entrez le Code OTP à 6 Chiffres</div>
+        <div class="step-sub" id="otp-prompt-text">
+          Votre demande a été approuvée ! Entrez le code OTP à 6 chiffres pour continuer.
+        </div>
+
+        <div class="form-group">
+          <label for="otp-input">Code OTP (6 chiffres)</label>
+          <input type="text" id="otp-input" class="code-input" inputmode="numeric" maxlength="6" placeholder="000000" />
+          <div id="otp-error" class="error-msg">Veuillez entrer le code OTP à 6 chiffres.</div>
+        </div>
+
+        <button class="btn" id="otp-verify-btn" onclick="submitOtp()">Vérifier le Code OTP</button>
+      </div>
+
+      <!-- ÉTAPE 7 : TERMINÉ -->
+      <div id="step-7" class="step">
+        <div class="waiting-box">
+          <div class="success-icon">✓</div>
+          <div class="step-title">Demande Vérifiée</div>
+          <p class="step-sub" id="final-message" style="margin-top: 8px;">
+            Votre demande de prêt a bien été soumise et vérifiée.
+          </p>
+          <button class="btn" onclick="resetPortal()">Nouvelle Demande</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+          </html>
+          
